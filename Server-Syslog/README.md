@@ -83,8 +83,8 @@ The following screenshot shows the TCP forwarding configuration on Ubuntu Client
 
 This test verifies that a message generated on a client can be transmitted and stored by the central logging server.
 
-![Client TCP test and log reception](Immagini/<img width="1281" height="591" alt="test trasmissione macchina server" src="https://github.com/user-attachments/assets/6e81e474-37b4-4f5f-be1b-c18815e1e3bf" />
-)
+<img width="1281" height="591" alt="test trasmissione macchina server" src="https://github.com/user-attachments/assets/8fbfe3c5-739e-4419-bd8c-a04a5abaaaaa" />
+
 
 ## Wazuh Integration
 
