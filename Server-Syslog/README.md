@@ -281,29 +281,6 @@ The event details demonstrate the Apache monitoring path visible in this lab:
 
 **Apache2 Client 1 → rsyslog forwarding → Central Syslog Server → Wazuh Agent → Wazuh Manager → Dashboard.**
 
----
-
-## Earlier Configuration and Troubleshooting Evidence
-
-The following screenshots document earlier configuration stages. They are retained as development evidence and are not presented as the final working configuration.
-
-1) **Earlier Central Server Address:** An earlier server screenshot shows the address `192.168.1.9`. The final Central Syslog Server address used in the current configuration is `192.168.1.12`.
-
-   ![Earlier Ubuntu server IP configuration showing 192.168.1.9](Immagini/ubuntu%20server%286%29.png)
-
-2) **Earlier Client 1 Forwarding Configuration:** This Client 1 screenshot shows the previous destination `192.168.1.9`. It was superseded by the final destination `192.168.1.12`. Although the filename mentions UDP, the displayed forwarding rule uses `@@`, which specifies TCP.
-
-   ![Earlier Client 1 rsyslog forwarding configuration](Immagini/ubuntu%20client%201%20udp%20tramsissione%284%29.png)
-
-3) **Earlier Client 2 Forwarding Configuration:** This Client 2 screenshot also shows the previous destination `192.168.1.9`. The final Client 2 forwarding destination is `192.168.1.12`, as shown in the current configuration screenshot above.
-
-   ![Earlier Client 2 rsyslog forwarding configuration](Immagini/ubuntu%20client%202%20trasmissione%20tcp%284%29.png)
-
-4) **TCP Forwarding Troubleshooting:** The following screenshot shows a test message in the local system log and rsyslog `omfwd` warnings that the remote destination `192.168.1.12:514` was temporarily unavailable. This is included as troubleshooting history, not as proof of successful remote reception.
-
-   ![Earlier rsyslog TCP forwarding diagnostic messages](Immagini/04-central-syslog-reception%281%29.png)
-
----
 
 ## Current Scope and Limitations
 
