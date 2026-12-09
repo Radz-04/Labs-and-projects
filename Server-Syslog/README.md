@@ -16,19 +16,12 @@ The two clients have separate roles and are independent log sources. Apache2 and
 
 ![Apache2 default page running on Client 1](Immagini/01-apache2-client1.png)
 
----
-
 ## Why Centralize Logs?
 
 * **Faster Troubleshooting:** Logs from different machines can be inspected centrally instead of logging in to every client separately.
 * **Security Visibility:** Central collection provides a separate location for system and service events, helping with investigation when errors or suspicious activity occur.
 * **Infrastructure Monitoring:** The lab brings together events produced by different services, including a web server and a database server.
 * **SIEM Integration:** Wazuh can analyze the collected log files and display events and alerts in its dashboard.
-
----
-
-
----
 
 ## Central Syslog Server Configuration
 
@@ -151,7 +144,6 @@ The Wazuh configuration includes a local log-collection entry for the remote log
 
 ![Wazuh localfile configuration for remote Syslog logs](Immagini/06-wazuh-localfile-config.png)
 
----
 
 ## Testing & Verification
 
@@ -171,7 +163,6 @@ The event details identify the Central Syslog Agent and show the collected log-f
 
 ![Wazuh event details for a collected HTTP 404 event](Immagini/08-wazuh-event-details.png)
 
----
 
 ## Current Scope and Limitations
 
