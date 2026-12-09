@@ -122,6 +122,103 @@ The following screenshot shows the TCP forwarding configuration on Ubuntu Client
 
 ![Client 2 TCP forwarding configuration](Immagini/03-client2-tcp-forwarding.png)
 
+## Apache2 Web Server and Log Monitoring
+
+Ubuntu Client 1 (`192.168.1.10`) hosts the Apache2 Web Server. Apache provides an HTTP service accessible from the host machine through a web browser.
+
+1) **Apache2 Installation and Verification:** Apache2 is installed on Ubuntu Client 1. The default Apache2 webpage is accessible at:
+
+   ```text
+   http://192.168.1.10
+   ```
+
+   The default Ubuntu Apache2 page confirms that the HTTP service is running and responding to incoming requests.
+
+   ![Apache2 default webpage running on Ubuntu Client 1](Immagini/01-apache2-client1.png)
+
+2) **Apache Log Files:** Apache records web server activity in two main log files:
+
+   * **Access Log:** `/var/log/apache2/access.log` — records incoming HTTP requests, requested URLs, client addresses and HTTP response status codes.
+   * **Error Log:** `/var/log/apache2/error.log` — records Apache service errors and operational issues.
+
+   These files provide useful information for monitoring web server activity and investigating HTTP errors.
+
+3) **Forward Apache Logs through rsyslog:** Apache writes its access and error logs to separate text files. To forward these records, rsyslog on Client 1 monitors the files using the `imfile` input module.
+
+   Create the configuration file:
+
+   ```bash
+   sudo nano /etc/rsyslog.d/30-apache-imfile.conf
+   ```
+
+   Add the following configuration:
+
+   ```text
+   module(load="imfile" PollingInterval="10")
+
+   input(
+       type="imfile"
+       File="/var/log/apache2/access.log"
+       Tag="apache-access:"
+       Severity="info"
+       Facility="local6"
+   )
+
+   input(
+       type="imfile"
+       File="/var/log/apache2/error.log"
+       Tag="apache-error:"
+       Severity="error"
+       Facility="local6"
+   )
+   ```
+
+   The `imfile` module reads new entries from the Apache log files and passes them to rsyslog. The existing TCP forwarding rule on Client 1 sends these messages to the Central Syslog Server:
+
+   ```text
+   *.* @@192.168.1.12
+   ```
+
+4) **Centralized Apache Log Collection:** The Central Syslog Server receives the forwarded messages and stores them under `/var/log/remote/`, organized by the sender IP address and program name.
+
+   For Client 1, the remote log directory is identified by its IP address:
+
+   ```text
+   /var/log/remote/192.168.1.10/
+   ```
+
+5) **Wazuh Log Collection and Analysis:** The Wazuh Agent installed on the Central Syslog Server monitors the collected remote log files through the following `localfile` configuration:
+
+   ```xml
+   <localfile>
+       <log_format>syslog</log_format>
+       <location>/var/log/remote/*/*.log</location>
+   </localfile>
+   ```
+
+   The wildcard allows the Agent to monitor log files collected from the different client machines. The Agent forwards the collected events to the separate Wazuh Manager (`192.168.1.13`) for analysis.
+
+   Wazuh processes the incoming records using its decoders and detection rules. In the Dashboard, Apache web access events can be identified and analyzed.
+
+6) **HTTP Error Detection:** To generate web access events, HTTP requests are sent to the Apache2 server, including requests to non-existent URLs. These requests generate HTTP `404` responses, which are recorded in the Apache access log and can be analyzed by Wazuh.
+
+   The Dashboard screenshot shows web server error events associated with the `syslog-server` Agent, including rule ID `31101`.
+
+   ![Wazuh Dashboard showing Apache web server error events](Immagini/07-wazuh-events-dashboard.png)
+
+   The event details confirm the monitoring path and the decoded Apache web access information:
+
+   * **Agent name:** `syslog-server`
+   * **Agent IP:** `192.168.1.12`
+   * **Log source:** `/var/log/remote/192.168.1.10/-.log`
+   * **Decoder:** `web-accesslog`
+   * **HTTP status:** `404`
+   * **Wazuh rule ID:** `31101`
+
+   ![Wazuh event details showing the collected HTTP 404 record](Immagini/08-wazuh-event-details.png)
+
+This integration demonstrates how Apache web server events generated on Client 1 are forwarded through the centralized rsyslog infrastructure and made available to Wazuh for security monitoring.
+
 
 ## Wazuh Integration
 
