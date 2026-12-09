@@ -28,9 +28,10 @@ The two clients have separate roles and are independent log sources. Apache2 and
 ---
 
 
+
 ## Central Syslog Server Configuration
 
-1) **System Preparation:** Install and enable rsyslog on the Ubuntu central server. Confirm the machine's network address with `ip a`.
+1) **System Preparation:** Install rsyslog and enable the service on the Ubuntu Central Syslog Server. Identify the server IP address using `ip a`.
 
    ```bash
    sudo apt update
@@ -38,13 +39,15 @@ The two clients have separate roles and are independent log sources. Apache2 and
    sudo systemctl enable --now rsyslog
    ```
 
+   The Central Syslog Server uses IP address `192.168.1.12`.
+
 2) **Enable UDP and TCP Reception:** Open the main rsyslog configuration file:
 
    ```bash
    sudo nano /etc/rsyslog.conf
    ```
 
-   Locate the UDP and TCP reception directives and remove the `#` character from the four lines:
+   Locate the UDP and TCP reception directives and remove the `#` characters:
 
    ```text
    module(load="imudp")
@@ -54,15 +57,15 @@ The two clients have separate roles and are independent log sources. Apache2 and
    input(type="imtcp" port="514")
    ```
 
-   This enables both UDP and TCP reception on port `514`. The clients in this lab use TCP forwarding.
+   This enables the server to receive remote Syslog messages through both UDP and TCP on port `514`.
 
-3) **Remote Log Storage:** Create or edit the dedicated configuration file:
+3) **Configure Remote Log Storage:** Create or edit the dedicated configuration file:
 
    ```bash
    sudo nano /etc/rsyslog.d/remote.conf
    ```
 
-   Configure a template to organize received messages by sender IP address and program name:
+   Add the following configuration:
 
    ```text
    $template RemoteLogs,"/var/log/remote/%FROMHOST-IP%/%PROGRAMNAME%.log"
@@ -70,37 +73,25 @@ The two clients have separate roles and are independent log sources. Apache2 and
    & stop
    ```
 
-   This creates separate log files for remote hosts under `/var/log/remote/`.
+   This template stores incoming remote messages in separate directories based on the sender IP address and creates log files according to the program name.
 
-4) **Configuration Validation and Service Restart:** Validate the rsyslog configuration and restart the service:
+4) **Validate and Restart rsyslog:** Check the configuration for errors and restart the service:
 
    ```bash
    sudo rsyslogd -N1
    sudo systemctl restart rsyslog
    ```
 
-5) **Listener Verification:** Confirm that both UDP and TCP listeners are active on port `514`:
+5) **Verify Listening Ports:** Confirm that rsyslog is listening on UDP and TCP port `514`:
 
    ```bash
    sudo ss -lunp | grep 514
    sudo ss -ltnp | grep 514
    ```
 
-The following screenshot shows the remote logging template configured on the Central Syslog Server.
-
-![Remote log file template configured on the Central Syslog Server](Immagini/02-central-rsyslog-remote-conf.png)
-
-   ```
-
-The central server uses a template similar to the following to organize received messages:
-
-```text
-$template RemoteLogs,"/var/log/remote/%FROMHOST-IP%/%PROGRAMNAME%.log"
-*.* ?RemoteLogs
-& stop
-```
-
-![Remote log file template configured on the Central Syslog Server](Immagini/02-central-rsyslog-remote-conf.png)
+   The server is now configured to receive remote Syslog messages and store them in separate log files under `/var/log/remote/`.
+   
+   ![Remote Syslog storage configuration](Immagini/02-central-rsyslog-remote-conf.png)
 
 ---
 
