@@ -126,79 +126,6 @@ The following Client 2 screenshot shows the final forwarding destination `192.16
 
 ![Client 2 TCP forwarding configuration and logger test](Immagini/test%20funzionalita%20ricezione%20log%286%29.png)
 
----
-
-## Apache2 Web Server
-
-Ubuntu Client 1 (`192.168.1.10`) hosts the Apache2 Web Server. The service is accessible from the host machine through a web browser.
-
-1) **Apache2 Installation:** Apache2 was installed on Ubuntu Client 1. The installation command used in the terminal was:
-
-   ```bash
-   sudo apt install apache2 openssh-server
-   ```
-
-   ![Apache2 installation command on Client 1](Immagini/apache2%20client%201%283%29.png)
-
-2) **Web Server Verification:** The Apache2 default webpage is available at:
-
-   ```text
-   http://192.168.1.10
-   ```
-
-   The browser screenshot confirms that the HTTP service is responding.
-
-   ![Apache2 default webpage on Client 1](Immagini/apache%20sito%20%283%29.png)
-
-3) **Apache Log Files:** Apache records web activity in two main files:
-
-   * **Access log:** `/var/log/apache2/access.log` — records HTTP requests, requested URLs, client addresses, and response status codes.
-   * **Error log:** `/var/log/apache2/error.log` — records Apache operational errors and diagnostic messages.
-
-4) **Forwarding Apache File-Based Logs:** Apache writes access and error records to its own files. To forward these records through rsyslog, the files must be read by an input such as the rsyslog `imfile` module. The following is the corresponding `imfile` configuration for Client 1:
-
-   ```bash
-   sudo nano /etc/rsyslog.d/30-apache-imfile.conf
-   ```
-
-   ```text
-   module(load="imfile" PollingInterval="10")
-
-   input(
-       type="imfile"
-       File="/var/log/apache2/access.log"
-       Tag="apache-access:"
-       Severity="info"
-       Facility="local6"
-   )
-
-   input(
-       type="imfile"
-       File="/var/log/apache2/error.log"
-       Tag="apache-error:"
-       Severity="error"
-       Facility="local6"
-   )
-   ```
-
-   The `imfile` module reads new lines from the Apache log files and passes them to rsyslog. The client's existing TCP forwarding rule then sends the resulting messages to `192.168.1.12`:
-
-   ```text
-   *.* @@192.168.1.12
-   ```
-
-   After creating or changing this configuration, validate and restart rsyslog:
-
-   ```bash
-   sudo rsyslogd -N1
-   sudo systemctl restart rsyslog
-   ```
-
-5) **Centralized Apache Log Collection:** The Central Syslog Server stores messages from Client 1 below the source-IP directory:
-
-   ```text
-   /var/log/remote/192.168.1.10/
-   ```
 
    The Wazuh event details later in this README show an Apache access-log record collected from this directory.
 
@@ -224,9 +151,58 @@ Ubuntu Client 2 hosts MariaDB and acts as an independent database-service log so
    *.* @@192.168.1.12
    ```
 
-   MariaDB and Apache2 remain independent services. This project does not configure a direct application-level connection between them or demonstrate MariaDB query auditing in Wazuh.
 
 ---
+
+## Apache2 Web Server Log Forwarding
+
+Ubuntu Client 1 (`192.168.1.10`) hosts the Apache2 Web Server. Apache generates access logs containing HTTP requests, requested URLs, client information and response status codes.
+
+1) **Apache2 Access Log:** The main access log is located at:
+
+   ```text
+   /var/log/apache2/access.log
+   ```
+
+2) **Configure rsyslog imfile:** On Client 1, create the Apache-specific rsyslog configuration:
+
+   ```bash
+   sudo nano /etc/rsyslog.d/apache.conf
+   ```
+
+   The configuration uses the `imfile` module to monitor Apache access-log entries:
+
+   ```text
+   module(load="imfile")
+
+   template(name="RawApache" type="string" string="%msg%\n")
+
+   input(
+       type="imfile"
+       File="/var/log/apache2/access.log"
+       Tag="apache2"
+       Severity="info"
+       Facility="local6"
+   )
+
+   if $programname == 'apache2' then @@192.168.1.12:514;RawApache
+   & stop
+   ```
+
+3) **Log Forwarding:** The `imfile` input reads new entries from Apache's access log. Messages tagged as `apache2` are forwarded to the Central Syslog Server (`192.168.1.12`) using TCP on port `514`.
+
+   The `RawApache` template preserves the original message content during forwarding.
+
+4) **Apply the Configuration:** Restart rsyslog to apply the configuration:
+
+   ```bash
+   sudo systemctl restart rsyslog
+   ```
+
+5) **Centralized Monitoring:** The Central Syslog Server receives Apache events from Client 1 and stores them in its remote log directory. The Wazuh Agent installed on the central server monitors the collected log files and forwards the events to the Wazuh Manager for analysis.
+
+This configuration allows Apache web access events to be collected centrally and analyzed through Wazuh.
+
 
 ## Wazuh Integration
 
