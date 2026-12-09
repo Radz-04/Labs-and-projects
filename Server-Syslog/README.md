@@ -82,8 +82,7 @@ The following screenshot shows the TCP forwarding configuration on Ubuntu Client
 3) **Confirm Log Reception:** If the message appears in the remote log files, the TCP forwarding between Client 2 and the Central Syslog Server is working correctly.
 
 This test verifies that a message generated on a client can be transmitted and stored by the central logging server.
-
-<img width="1281" height="591" alt="test trasmissione macchina server" src="https://github.com/user-attachments/assets/8fbfe3c5-739e-4419-bd8c-a04a5abaaaaa" />
+![Client TCP test and log reception](Immagini/04-central-syslog-reception.png)
 
 
 ## Wazuh Integration
