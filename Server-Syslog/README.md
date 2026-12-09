@@ -7,7 +7,7 @@
   * **Hypervisor:** Oracle VM VirtualBox
   * **Operating Systems:** Ubuntu virtual machines and a separate Wazuh OVA
   * **Client 1:** Ubuntu with Apache2 Web Server (`192.168.1.10`)
-  * **Client 2:** Ubuntu with MariaDB Database Server
+  * **Client 2:** Ubuntu with MariaDB Database Server (`192.168.1.11`)
   * **Central Syslog Server:** Ubuntu (`192.168.1.12`)
   * **Wazuh Manager:** Separate OVA (`192.168.1.13`)
   * **Wazuh Agent:** Installed on the Central Syslog Server (`192.168.1.12`)
