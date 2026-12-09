@@ -29,93 +29,61 @@ The two clients have separate roles and are independent log sources. Apache2 and
 
 
 
-## Central Syslog Server Configuration
 
-1) **System Preparation:** Install rsyslog and enable the service on the Ubuntu Central Syslog Server. Identify the server IP address using `ip a`.
 
-   ```bash
-   sudo apt update
-   sudo apt install rsyslog -y
-   sudo systemctl enable --now rsyslog
-   ```
+## Client Configuration
 
-   The Central Syslog Server uses IP address `192.168.1.12`.
+Each Ubuntu client is configured to forward its system log messages to the Central Syslog Server. The two clients operate independently and send their logs over TCP.
 
-2) **Enable UDP and TCP Reception:** Open the main rsyslog configuration file:
+1) **Client 1 — Apache2 Web Server:** Ubuntu Client 1 hosts the Apache2 web server and generates system and web server events.
+
+2) **Client 2 — MariaDB Database Server:** Ubuntu Client 2 hosts the MariaDB database service and generates system and database-related events.
+
+3) **Configure TCP Forwarding:** On each client, edit the rsyslog configuration file:
 
    ```bash
    sudo nano /etc/rsyslog.conf
    ```
 
-   Locate the UDP and TCP reception directives and remove the `#` characters:
+   Add the following forwarding rule:
 
-   ```text
-   module(load="imudp")
-   input(type="imudp" port="514")
-
-   module(load="imtcp")
-   input(type="imtcp" port="514")
-   ```
-
-   This enables the server to receive remote Syslog messages through both UDP and TCP on port `514`.
-
-3) **Configure Remote Log Storage:** Create or edit the dedicated configuration file:
-
-   ```bash
-   sudo nano /etc/rsyslog.d/remote.conf
-   ```
-
-   Add the following configuration:
-
-   ```text
-   $template RemoteLogs,"/var/log/remote/%FROMHOST-IP%/%PROGRAMNAME%.log"
-   *.* ?RemoteLogs
-   & stop
-   ```
-
-   This template stores incoming remote messages in separate directories based on the sender IP address and creates log files according to the program name.
-
-4) **Validate and Restart rsyslog:** Check the configuration for errors and restart the service:
-
-   ```bash
-   sudo rsyslogd -N1
-   sudo systemctl restart rsyslog
-   ```
-
-5) **Verify Listening Ports:** Confirm that rsyslog is listening on UDP and TCP port `514`:
-
-   ```bash
-   sudo ss -lunp | grep 514
-   sudo ss -ltnp | grep 514
-   ```
-
-   The server is now configured to receive remote Syslog messages and store them in separate log files under `/var/log/remote/`.
-   
-   ![Remote Syslog storage configuration](Immagini/02-central-rsyslog-remote-conf.png)
-
----
-
-## Client Configuration
-
-Each client forwards its own Syslog messages to the central server. The forwarding rule uses `@@` to select TCP transport.
-
-1) **Client 1 — Apache2 Web Server:** Apache2 is installed on Ubuntu Client 1 and serves the default Ubuntu Apache page. The web server is reachable from the host browser at `http://192.168.1.10`.
-2) **Client 2 — MariaDB Database Server:** MariaDB is installed on Ubuntu Client 2. A test database named `company_db` and a `users` table containing dummy data were created for the lab.
-3) **Configure Log Forwarding:** On each client, the rsyslog forwarding rule points to the Central Syslog Server:
    ```text
    *.* @@192.168.1.12
    ```
-4) **Apply the Configuration:** Validate the rsyslog configuration and restart the service on each client:
+
+   The double at sign (`@@`) specifies TCP forwarding to the Central Syslog Server on port `514`.
+
+4) **Apply the Configuration:** Validate the configuration and restart rsyslog:
+
    ```bash
    sudo rsyslogd -N1
    sudo systemctl restart rsyslog
    ```
 
-The following screenshot shows the forwarding destination configured on Client 2 and a test message generated with `logger`.
+The following screenshot shows the TCP forwarding configuration on Ubuntu Client 2.
 
-![Client 2 TCP forwarding configuration and logger test](Immagini/03-client2-tcp-forwarding.png)
+![Client 2 TCP forwarding configuration](Immagini/03-client2-tcp-forwarding.png)
 
----
+
+## Client Log Forwarding Test
+
+1) **Generate a Test Message:** On Ubuntu Client 2, execute the following command to generate a test Syslog message:
+
+   ```bash
+   logger "TEST TCP CLIENT 2"
+   ```
+
+2) **Verify Central Reception:** On the Central Syslog Server (`192.168.1.12`), search for the message in the remote log directory:
+
+   ```bash
+   sudo grep -R "TEST TCP CLIENT 2" /var/log/remote/
+   ```
+
+3) **Confirm Log Reception:** If the message appears in the remote log files, the TCP forwarding between Client 2 and the Central Syslog Server is working correctly.
+
+This test verifies that a message generated on a client can be transmitted and stored by the central logging server.
+
+![Client TCP test and log reception](Immagini/04-central-syslog-reception.png)
 
 ## Wazuh Integration
 
