@@ -131,29 +131,6 @@ The following Client 2 screenshot shows the final forwarding destination `192.16
 
 ---
 
-## MariaDB Database Server
-
-Ubuntu Client 2 hosts MariaDB and acts as an independent database-service log source in the centralized logging environment.
-
-1) **MariaDB Installation:** MariaDB Server was installed on Ubuntu Client 2. The installation command shown in the terminal was:
-
-   ```bash
-   sudo apt install mariadb-server openssh-server
-   ```
-
-   ![MariaDB installation command on Client 2](Immagini/mariadb%20client%202%283%29.png)
-
-2) **Test Database:** A test database named `company_db` was created, containing a `users` table with dummy data.
-
-3) **Centralized Syslog Forwarding:** Client 2 forwards Syslog messages to `192.168.1.12` over TCP using:
-
-   ```text
-   *.* @@192.168.1.12
-   ```
-
-
----
-
 ## Apache2 Web Server Log Forwarding
 
 Ubuntu Client 1 (`192.168.1.10`) hosts the Apache2 Web Server. Apache generates access logs containing HTTP requests, requested URLs, client information and response status codes.
@@ -203,6 +180,25 @@ Ubuntu Client 1 (`192.168.1.10`) hosts the Apache2 Web Server. Apache generates 
 
 This configuration allows Apache web access events to be collected centrally and analyzed through Wazuh.
 
+## MariaDB Database Server
+
+Ubuntu Client 2 hosts MariaDB and acts as an independent database-service log source in the centralized logging environment.
+
+1) **MariaDB Installation:** MariaDB Server was installed on Ubuntu Client 2. The installation command shown in the terminal was:
+
+   ```bash
+   sudo apt install mariadb-server openssh-server
+   ```
+
+   ![MariaDB installation command on Client 2](Immagini/mariadb%20client%202%283%29.png)
+
+2) **Test Database:** A test database named `company_db` was created, containing a `users` table with dummy data.
+
+3) **Centralized Syslog Forwarding:** Client 2 forwards Syslog messages to `192.168.1.12` over TCP using:
+
+   ```text
+   *.* @@192.168.1.12
+   ```
 
 ## Wazuh Integration
 
