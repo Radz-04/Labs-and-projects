@@ -129,7 +129,6 @@ The following Client 2 screenshot shows the final forwarding destination `192.16
 
    The Wazuh event details later in this README show an Apache access-log record collected from this directory.
 
----
 
 ## Apache2 Web Server Log Forwarding
 
