@@ -27,16 +27,69 @@ The two clients have separate roles and are independent log sources. Apache2 and
 
 ---
 
+
 ## Central Syslog Server Configuration
 
 1) **System Preparation:** Install and enable rsyslog on the Ubuntu central server. Confirm the machine's network address with `ip a`.
-2) **Remote Log Storage:** Configure a dedicated rsyslog file, `/etc/rsyslog.d/remote.conf`, to store remote messages below `/var/log/remote/`. The filename template uses the sender IP address and program name, keeping incoming logs separated by source.
-3) **TCP Reception:** Configure rsyslog to receive remote Syslog messages over TCP on port `514`.
-4) **Configuration Validation:** Before restarting the service, validate the configuration and then restart rsyslog:
+
+   ```bash
+   sudo apt update
+   sudo apt install rsyslog -y
+   sudo systemctl enable --now rsyslog
+   ```
+
+2) **Enable UDP and TCP Reception:** Open the main rsyslog configuration file:
+
+   ```bash
+   sudo nano /etc/rsyslog.conf
+   ```
+
+   Locate the UDP and TCP reception directives and remove the `#` character from the four lines:
+
+   ```text
+   module(load="imudp")
+   input(type="imudp" port="514")
+
+   module(load="imtcp")
+   input(type="imtcp" port="514")
+   ```
+
+   This enables both UDP and TCP reception on port `514`. The clients in this lab use TCP forwarding.
+
+3) **Remote Log Storage:** Create or edit the dedicated configuration file:
+
+   ```bash
+   sudo nano /etc/rsyslog.d/remote.conf
+   ```
+
+   Configure a template to organize received messages by sender IP address and program name:
+
+   ```text
+   $template RemoteLogs,"/var/log/remote/%FROMHOST-IP%/%PROGRAMNAME%.log"
+   *.* ?RemoteLogs
+   & stop
+   ```
+
+   This creates separate log files for remote hosts under `/var/log/remote/`.
+
+4) **Configuration Validation and Service Restart:** Validate the rsyslog configuration and restart the service:
+
    ```bash
    sudo rsyslogd -N1
    sudo systemctl restart rsyslog
-   sudo ss -lntp | grep 514
+   ```
+
+5) **Listener Verification:** Confirm that both UDP and TCP listeners are active on port `514`:
+
+   ```bash
+   sudo ss -lunp | grep 514
+   sudo ss -ltnp | grep 514
+   ```
+
+The following screenshot shows the remote logging template configured on the Central Syslog Server.
+
+![Remote log file template configured on the Central Syslog Server](Immagini/02-central-rsyslog-remote-conf.png)
+
    ```
 
 The central server uses a template similar to the following to organize received messages:
