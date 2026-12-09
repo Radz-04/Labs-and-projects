@@ -8,6 +8,5 @@ This repository documents practical experiments, configurations, exercises and p
 
 * **[Centralized Logging & Security Monitoring Lab](./Server-Syslog)** – Centralized Syslog Server using rsyslog and Wazuh.
 
----
 
 More labs and projects will be added over time.
